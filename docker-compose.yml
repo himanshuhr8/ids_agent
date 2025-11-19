@@ -1,0 +1,26 @@
+version: "3.8"
+
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "5672:5672" # Port for agents to connect
+      - "15672:15672" # Port for web management UI
+
+  publisher:
+    build: ./agents
+    command: python agent_1_publisher.py
+    depends_on:
+      - rabbitmq
+
+  analyst:
+    build: ./agents
+    command: python agent_2_analyst.py
+    depends_on:
+      - rabbitmq
+
+  responder:
+    build: ./agents
+    command: python agent_3_responder.py
+    depends_on:
+      - rabbitmq
