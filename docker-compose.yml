@@ -1,26 +1,53 @@
-version: "3.8"
+version: '3.8'
 
 services:
   rabbitmq:
     image: rabbitmq:3-management
     ports:
-      - "5672:5672" # Port for agents to connect
-      - "15672:15672" # Port for web management UI
+      - "5672:5672"
+      - "15672:15672"
+    networks:
+      - ids_network
 
-  publisher:
-    build: ./agents
-    command: python agent_1_publisher.py
-    depends_on:
-      - rabbitmq
+  # ❌ REMOVED PUBLISHER - System A is now purely a defender
+  # publisher:
+  #   build: ./agents
+  #   command: python agent_1_publisher.py
+  #   depends_on:
+  #     - rabbitmq
+  #   networks:
+  #     - ids_network
 
   analyst:
     build: ./agents
     command: python agent_2_analyst.py
     depends_on:
       - rabbitmq
+    volumes:
+      - shared_data:/app/data
+    networks:
+      - ids_network
 
   responder:
     build: ./agents
     command: python agent_3_responder.py
     depends_on:
       - rabbitmq
+    networks:
+      - ids_network
+
+  dashboard:
+    build: ./agents
+    command: streamlit run dashboard.py --server.port=8501 --server.address=0.0.0.0
+    ports:
+      - "8501:8501"
+    volumes:
+      - shared_data:/app/data
+    networks:
+      - ids_network
+
+volumes:
+  shared_data:
+
+networks:
+  ids_network:
